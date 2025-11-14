@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>tefaltauno.com.ar · Prototipo App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Prototipo interactivo de tefaltauno.com.ar: conecta organizadores y jugadores de fútbol amateur por barrio, horario y nivel." />
+  <style>
+    :root {
+      --bg: #020617;
+      --card: rgba(15, 23, 42, 0.92);
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.12);
+      --accent-strong: #4ade80;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --border: rgba(148, 163, 184, 0.25);
+      --danger: #ef4444;
+      --shadow-strong: 0 24px 80px rgba(15, 23, 42, 0.85);
+      --radius-xl: 1.4rem;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at top left, #0f172a 0, transparent 45%),
+        radial-gradient(circle at top right, #22c55e33 0, transparent 40%),
+        radial-gradient(circle at bottom, #1e293b 0, #020617 65%);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Blobs de fondo */
+    .bg-blob {
+      position: fixed;
+      filter: blur(70px);
+      opacity: 0.5;
+      z-index: -1;
+      pointer-events: none;
+    }
+    .bg-blob-1 {
+      width: 380px;
+      height: 380px;
+      background: #22c55e;
+      top: -80px;
+      left: -60px;
+    }
+    .bg-blob-2 {
+      width: 320px;
+      height: 320px;
+      background: #0ea5e9;
+      bottom: -60px;
+      right: -40px;
+    }
+
+    /* Marco principal de la app */
+    .app-wrap {
+      min-height: 100vh;
+      padding: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (max-width: 768px) {
+      .app-wrap {
+        padding: 0.75rem;
+        align-items: stretch;
+      }
+    }
+
+    .app-frame {
+      width: 100%;
+      max-width: 1120px;
+      min-height: min(760px, 100vh - 1.5rem);
+      background: radial-gradient(circle at top left, #0b1120 0, #020617 60%);
+      border-radius: calc(var(--radius-xl) + 0.4rem);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: var(--shadow-strong);
+      padding: 1.2rem 1.4rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (max-width: 768px) {
+      .app-frame {
+        min-height: 100vh;
+        border-radius: 1.2rem;
+        padding: 0.85rem 0.85rem 0.7rem;
+      }
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.9);
+      margin-bottom: 0.6rem;
+    }
+
+    @media (max-width: 760px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.6rem;
+      }
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-icon-wrap {
+      padding: 2px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #22c55e, #0ea5e9);
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.9);
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background:
+        radial-gradient(circle at 30% 30%, #bbf7d0, #16a34a 55%, #166534 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #022c22;
+      font-size: 1.3rem;
+    }
+
+    .logo-text-main {
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .logo-text-main span.domain {
+      opacity: 0.88;
+    }
+
+    .beta-pill {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      padding: 0.1rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid rgba(34, 197, 94, 0.75);
+      color: #bbf7d0;
+      background: rgba(22, 101, 52, 0.45);
+    }
+
+    .logo-text-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .tagline {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      max-width: 320px;
+    }
+
+    .pill {
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      padding: 0.35rem 0.8rem;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent-strong);
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.18);
+    }
+
+    /* Navegación */
+    .nav-shell {
+      margin-top: 0.6rem;
+      margin-bottom: 0.4rem;
+      position: relative;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: linear-gradient(
+        135deg,
+        rgba(15, 23, 42, 0.92),
+        rgba(15, 23, 42, 0.96)
+      );
+      border-radius: 999px;
+      padding: 0.18rem;
+      border: 1px solid rgba(51, 65, 85, 0.9);
+      backdrop-filter: blur(16px);
+    }
+
+    .nav-tab {
+      flex: 1 1 0;
+      text-align: center;
+      border-radius: 999px;
+      padding: 0.4rem 0.5rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition:
+        background 0.16s ease-out,
+        color 0.16s ease-out,
+        border 0.16s ease-out,
+        transform 0.08s ease-out;
+    }
+
+    .nav-tab span.icon {
+      font-size: 1rem;
+    }
+
+    .nav-tab:hover {
+      transform: translateY(-1px);
+      color: #e5e7eb;
+    }
+
+    .nav-tab.active {
+      background: radial-gradient(circle at top, #22c55e1a, #22c55e00 60%);
+      color: var(--accent-strong);
+      border-color: rgba(34, 197, 94, 0.7);
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.8), 0 10px 25px rgba(22, 163, 74, 0.35);
+    }
+
+    @media (max-width: 768px) {
+      .nav-shell {
+        margin-bottom: 0.1rem;
+      }
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      margin-top: 0.2rem;
+      overflow: hidden;
+    }
+
+    .screens-container {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      padding: 0.4rem 0 0.4rem;
+      overflow-y: auto;
+      opacity: 0;
+      transform: translateX(10px);
+      pointer-events: none;
+      transition:
+        opacity 0.18s ease-out,
+        transform 0.18s ease-out;
+    }
+
+    .screen.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+
+    @media (max-width: 768px) {
+      .screen {
+        padding-bottom: 3.2rem; /* espacio para nav bottom */
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius-xl);
+      padding: 1.05rem 1.1rem;
+      border: 1px solid rgba(51, 65, 85, 0.95);
+      box-shadow:
+        0 20px 60px rgba(15, 23, 42, 0.85),
+        0 0 0 1px rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(18px);
+    }
+
+    @media (max-width: 768px) {
+      .card {
+        padding: 0.9rem 0.85rem;
+        border-radius: 1.1rem;
+      }
+    }
+
+    h1, h2, h3 {
+      margin: 0 0 0.4rem;
+    }
+
+    h1 {
+      font-size: 1.05rem;
+    }
+
+    h2 {
+      font-size: 0.95rem;
+    }
+
+    h3 {
+      font-size: 0.9rem;
+    }
+
+    p {
+      margin: 0 0 0.45rem;
+      font-size: 0.85rem;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .label {
+      font-size: 0.7rem;
+      padding: 0.12rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      white-space: nowrap;
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.7rem;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 0.85rem;
+      margin-top: 0.6rem;
+    }
+
+    @media (max-width: 960px) {
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .input-grid {
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .input-row-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (max-width: 640px) {
+      .input-row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      font-size: 0.75rem;
+      display: block;
+      margin-bottom: 0.15rem;
+      color: var(--text-muted);
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 0.48rem 0.65rem;
+      font-size: 0.8rem;
+      border-radius: 0.7rem;
+      border: 1px solid rgba(51, 65, 85, 0.95);
+      background: radial-gradient(circle at top left, #020617, #020617);
+      color: var(--text-main);
+      outline: none;
+      resize: vertical;
+      transition:
+        border 0.16s ease-out,
+        box-shadow 0.16s ease-out,
+        background 0.16s ease-out,
+        transform 0.06s ease-out;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: rgba(34, 197, 94, 0.9);
+      box-shadow:
+        0 0 0 1px rgba(15, 23, 42, 0.9),
+        0 0 0 1px rgba(34, 197, 94, 0.7),
+        0 12px 30px rgba(22, 163, 74, 0.25);
+      background: radial-gradient(circle at top left, #020617, #020617);
+      transform: translateY(-0.5px);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-top: 0.75rem;
+    }
+
+    button {
+      border-radius: 999px;
+      border: 1px solid transparent;
+      padding: 0.42rem 1rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: radial-gradient(circle at top left, #22c55e, #16a34a);
+      color: #022c22;
+      font-weight: 600;
+      box-shadow: 0 14px 35px rgba(22, 163, 74, 0.4);
+      transition:
+        transform 0.08s ease-out,
+        box-shadow 0.1s ease-out,
+        filter 0.1s ease-out,
+        background 0.1s ease-out;
+    }
+
+    button span.icon {
+      font-size: 0.95rem;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+      box-shadow: 0 20px 45px rgba(22, 163, 74, 0.55);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 12px 28px rgba(22, 163, 74, 0.45);
+    }
+
+    .btn-outline {
+      background: linear-gradient(
+        135deg,
+        rgba(15, 23, 42, 0.98),
+        rgba(15, 23, 42, 0.96)
+      );
+      color: var(--text-main);
+      border-color: rgba(51, 65, 85, 0.95);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.85);
+    }
+
+    .btn-outline:hover {
+      background: radial-gradient(circle at top, #020617, #020617);
+      border-color: rgba(148, 163, 184, 0.9);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border-color: transparent;
+      padding-inline: 0.1rem;
+      box-shadow: none;
+    }
+
+    .btn-ghost:hover {
+      color: #e5e7eb;
+      transform: translateY(-0.5px);
+      box-shadow: none;
+    }
+
+    .btn-danger {
+      background: rgba(127, 29, 29, 0.15);
+      border-color: rgba(248, 113, 113, 0.7);
+      color: #fecaca;
+      box-shadow: 0 10px 32px rgba(127, 29, 29, 0.65);
+    }
+
+    .small {
+      font-size: 0.75rem;
+      padding: 0.32rem 0.75rem;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+      max-height: 270px;
+      overflow-y: auto;
+      padding-right: 0.25rem;
+      margin-top: 0.35rem;
+    }
+
+    .item {
+      border-radius: 0.9rem;
+      padding: 0.6rem 0.7rem;
+      border: 1px solid rgba(51, 65, 85, 0.96);
+      background: radial-gradient(circle at top left, #020617, #020617f2);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.45rem;
+      align-items: center;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.75);
+      transition:
+        transform 0.08s ease-out,
+        box-shadow 0.1s ease-out,
+        border 0.1s ease-out;
+    }
+
+    .item:hover {
+      transform: translateY(-1px);
+      border-color: rgba(148, 163, 184, 0.9);
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.9);
+    }
+
+    .item-main {
+      font-size: 0.8rem;
+    }
+
+    .item-title {
+      font-weight: 600;
+      margin-bottom: 0.1rem;
+    }
+
+    .item-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .item-pill {
+      font-size: 0.7rem;
+      padding: 0.12rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.9);
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.95);
+      white-space: nowrap;
+    }
+
+    .item-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.32rem;
+      align-items: flex-end;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.32rem;
+    }
+
+    .tag {
+      font-size: 0.7rem;
+      padding: 0.12rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid rgba(51, 65, 85, 0.96);
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.98);
+    }
+
+    .section-divider {
+      border-top: 1px dashed rgba(51, 65, 85, 0.9);
+      margin: 0.8rem 0;
+    }
+
+    .hist-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.55rem;
+      margin-top: 0.5rem;
+    }
+
+    .hist-card {
+      border-radius: 0.9rem;
+      border: 1px solid rgba(51, 65, 85, 0.96);
+      padding: 0.6rem 0.7rem;
+      background: radial-gradient(circle at top left, #020617, #020617f2);
+      box-shadow: 0 12px 34px rgba(15, 23, 42, 0.85);
+    }
+
+    .hist-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 0.18rem;
+    }
+
+    .hist-number {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .hist-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .hist-progress {
+      margin-top: 0.35rem;
+      border-radius: 999px;
+      height: 4px;
+      background: #020617;
+      overflow: hidden;
+      border: 1px solid rgba(30, 64, 175, 0.9);
+    }
+
+    .hist-progress-bar {
+      height: 100%;
+      width: var(--value, 50%);
+      background: linear-gradient(to right, #22c55e, #a3e635);
+      box-shadow: 0 0 10px rgba(190, 242, 100, 0.65);
+    }
+
+    .help-text {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+    }
+
+    footer {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-align: right;
+      padding-top: 0.35rem;
+      border-top: 1px solid rgba(15, 23, 42, 0.95);
+      margin-top: 0.25rem;
+    }
+
+    /* Bottom nav estilo app nativa (mobile) */
+    @media (max-width: 768px) {
+      .bottom-nav {
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 0.55rem;
+        width: min(480px, 100% - 1.5rem);
+        z-index: 30;
+      }
+
+      .bottom-nav-inner {
+        display: flex;
+        background: rgba(15, 23, 42, 0.98);
+        border-radius: 999px;
+        border: 1px solid rgba(30, 64, 175, 0.9);
+        box-shadow: 0 20px 40px rgba(15, 23, 42, 0.95);
+        overflow: hidden;
+      }
+
+      .bottom-nav-btn {
+        flex: 1;
+        padding: 0.4rem 0.2rem;
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        border: none;
+        background: transparent;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.1rem;
+        cursor: pointer;
+      }
+
+      .bottom-nav-btn span.icon {
+        font-size: 1.05rem;
+      }
+
+      .bottom-nav-btn.active {
+        color: var(--accent-strong);
+        background: radial-gradient(circle at top, #22c55e1a, transparent 60%);
+      }
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 1.2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(8px);
+      background: rgba(6, 95, 70, 0.98);
+      color: #bbf7d0;
+      border-radius: 999px;
+      padding: 0.45rem 1.1rem;
+      font-size: 0.8rem;
+      border: 1px solid rgba(34, 197, 94, 0.9);
+      box-shadow: 0 18px 50px rgba(6, 95, 70, 0.8);
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        opacity 0.18s ease-out,
+        transform 0.18s ease-out;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(187, 247, 208, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      background: rgba(6, 78, 59, 0.9);
+    }
+
+    /* Scrollbar discreto */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(51, 65, 85, 0.9);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-blob bg-blob-1"></div>
+  <div class="bg-blob bg-blob-2"></div>
+
+  <div class="app-wrap">
+    <div class="app-frame">
+      <header>
+        <div class="logo">
+          <div class="logo-icon-wrap">
+            <div class="logo-icon">1</div>
+          </div>
+          <div>
+            <div class="logo-text-main">
+              <span class="domain">tefaltauno.com.ar</span>
+              <span class="beta-pill">Prototipo</span>
+            </div>
+            <div class="logo-text-sub">Cuando falta uno, sobran ganas de jugar</div>
+          </div>
+        </div>
+        <div class="tagline">
+          Conecta organizadores y jugadores de fútbol amateur por barrio, horario y nivel.
+          Probá el flujo completo antes de lanzar.
+        </div>
+        <div class="pill">
+          <span class="pill-dot"></span>
+          Solo front-end · Ideal para demo en Vercel
+        </div>
+      </header>
+
+      <div class="nav-shell">
+        <nav class="nav-tabs">
+          <div class="nav-tab active" data-screen="home">
+            <span class="icon">🏠</span> Home
+          </div>
+          <div class="nav-tab" data-screen="organizar">
+            <span class="icon">📅</span> Organizar
+          </div>
+          <div class="nav-tab" data-screen="jugar">
+            <span class="icon">⚽</span> Quiero jugar
+          </div>
+          <div class="nav-tab" data-screen="perfil">
+            <span class="icon">👤</span> Perfil
+          </div>
+        </nav>
+      </div>
+
+      <main>
+        <div class="screens-container">
+          <!-- PANTALLA HOME -->
+          <section id="screen-home" class="screen active">
+            <div class="card">
+              <div class="section-title">
+                <h1>Hola, @martin8</h1>
+                <span class="label">Panel general</span>
+              </div>
+              <p class="muted">
+                Desde acá ves los <strong>próximos partidos</strong>, jugadores listos para jugar y accesos rápidos para
+                crear un partido o ofrecerte como jugador.
+              </p>
+
+              <div class="btn-row">
+                <button type="button" data-screen-link="organizar">
+                  <span class="icon">➕</span> Crear nuevo partido
+                </button>
+                <button type="button" class="btn-outline" data-screen-link="jugar">
+                  <span class="icon">👟</span> Ofrecerme para jugar hoy
+                </button>
+              </div>
+
+              <div class="section-divider"></div>
+
+              <div class="two-col">
+                <!-- Proximos partidos -->
+                <div>
+                  <div class="section-title">
+                    <h2>Próximos partidos</h2>
+                    <span class="badge">
+                      <span class="badge-dot"></span> cupos abiertos
+                    </span>
+                  </div>
+                  <div id="lista-partidos-home" class="list">
+                    <!-- Uno de ejemplo, el JS va a ir agregando más -->
+                    <article class="item">
+                      <div class="item-main">
+                        <div class="item-title">Miércoles 21:00 · 7 vs 7</div>
+                        <div class="item-meta">
+                          Parque Sarmiento · 2 vacantes<br />
+                          $2500 por persona · 26–35 años
+                        </div>
+                        <div class="tag-row">
+                          <span class="tag">Organiza: @nico10</span>
+                          <span class="tag">Césped sintético</span>
+                        </div>
+                      </div>
+                      <div class="item-actions">
+                        <button type="button" class="small btn-outline btn-postular">
+                          POSTULARME
+                        </button>
+                        <span class="item-pill">cierra en 3 hs</span>
+                      </div>
+                    </article>
+                  </div>
+                  <button type="button" class="btn-ghost small" data-screen-link="jugar">
+                    Ver todos los partidos disponibles →
+                  </button>
+                </div>
+
+                <!-- Jugadores disponibles -->
+                <div>
+                  <div class="section-title">
+                    <h2>Jugadores disponibles</h2>
+                    <span class="badge">
+                      <span class="badge-dot"></span> listos para jugar
+                    </span>
+                  </div>
+                  <div id="lista-jugadores-home" class="list">
+                    <article class="item">
+                      <div class="item-main">
+                        <div class="item-title">@martin8 · Zurdo</div>
+                        <div class="item-meta">
+                          Caballito o alrededores · hoy hasta 23:00<br />
+                          Quiere pagar hasta $2500 · 26–35 años
+                        </div>
+                        <div class="tag-row">
+                          <span class="tag">Volvería a convocarlo: 95%</span>
+                          <span class="tag">20 partidos jugados</span>
+                        </div>
+                      </div>
+                      <div class="item-actions">
+                        <button type="button" class="small btn-outline btn-convocar">
+                          CONVOCARLO
+                        </button>
+                        <span class="item-pill">disponible 3 hs</span>
+                      </div>
+                    </article>
+                  </div>
+                  <button type="button" class="btn-ghost small" data-screen-link="organizar">
+                    Ver todos los jugadores disponibles →
+                  </button>
+                </div>
+              </div>
+
+              <div class="section-divider"></div>
+
+              <div class="two-col">
+                <div>
+                  <h3>Tu resumen de hoy</h3>
+                  <div class="hist-grid">
+                    <div class="hist-card">
+                      <div class="hist-title">Invitaciones recibidas</div>
+                      <div class="hist-number">3</div>
+                      <div class="hist-label">para esta semana</div>
+                      <div class="hist-progress" style="--value: 60%;">
+                        <div class="hist-progress-bar"></div>
+                      </div>
+                    </div>
+                    <div class="hist-card">
+                      <div class="hist-title">Partidos organizados</div>
+                      <div class="hist-number">1</div>
+                      <div class="hist-label">en los últimos 7 días</div>
+                      <div class="hist-progress" style="--value: 40%;">
+                        <div class="hist-progress-bar"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <h3>Atajos rápidos</h3>
+                  <div class="tag-row">
+                    <span class="tag" data-screen-link="organizar">Editar mis partidos</span>
+                    <span class="tag" data-screen-link="jugar">Ver mis postulaciones</span>
+                    <span class="tag" data-screen-link="perfil">Ver mi historial</span>
+                  </div>
+                  <p class="help-text">
+                    En una app real, estos atajos podrían ser widgets con números, notificaciones y estados.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PANTALLA ORGANIZAR PARTIDO -->
+          <section id="screen-organizar" class="screen">
+            <div class="card">
+              <div class="section-title">
+                <h1>Organizar partido</h1>
+                <span class="label">Crea un nuevo partido</span>
+              </div>
+              <p class="muted">
+                Cargá los datos del partido. Si la app no encuentra jugadores que coincidan, se publica igual en
+                <strong>Próximos partidos</strong>.
+              </p>
+
+              <form id="form-organizar">
+                <div class="input-grid input-row-2">
+                  <div>
+                    <label>Título del partido</label>
+                    <input
+                      type="text"
+                      id="partido-titulo"
+                      placeholder="Ej: Miércoles 21:00 · 7 vs 7"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label>Cancha / lugar del partido</label>
+                    <input
+                      type="text"
+                      id="partido-lugar"
+                      placeholder="Nombre de la cancha o dirección"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label>Fecha y hora</label>
+                    <input type="datetime-local" id="partido-fecha" required />
+                  </div>
+                  <div>
+                    <label>Cantidad de jugadores necesarios</label>
+                    <input
+                      type="number"
+                      min="1"
+                      id="partido-vacantes"
+                      placeholder="Ej: 2"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label>Precio por persona</label>
+                    <input
+                      type="number"
+                      min="0"
+                      id="partido-precio"
+                      placeholder="Ej: 2500"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label>Rango de edad deseado</label>
+                    <select id="partido-edad">
+                      <option value="">Cualquiera</option>
+                      <option>18 - 25</option>
+                      <option>26 - 35</option>
+                      <option>36 - 45</option>
+                      <option>46+</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>¿Hasta cuándo aceptás jugadores?</label>
+                    <input type="datetime-local" id="partido-cierre" />
+                  </div>
+                  <div>
+                    <label>Notas para los jugadores</label>
+                    <textarea
+                      id="partido-notas"
+                      rows="2"
+                      placeholder="Ej: Traer pecheras, arquero fijo, partido mixto, etc."
+                    ></textarea>
+                  </div>
+                </div>
+
+                <div class="btn-row">
+                  <button type="submit">
+                    <span class="icon">🛰️</span> Publicar partido
+                  </button>
+                  <button type="button" class="btn-outline" data-screen-link="home">
+                    Cancelar
+                  </button>
+                </div>
+              </form>
+
+              <div class="section-divider"></div>
+
+              <div class="two-col">
+                <div>
+                  <h2>Mis partidos publicados</h2>
+                  <p class="muted">
+                    En una app real, acá se verían solo tus partidos. En este prototipo se muestran los que vas creando.
+                  </p>
+                  <div id="lista-partidos-organizador" class="list"></div>
+                </div>
+                <div>
+                  <h2>Acciones rápidas</h2>
+                  <div class="tag-row">
+                    <span class="tag">Cerrar partido</span>
+                    <span class="tag">Editar datos</span>
+                    <span class="tag">Ver postulados</span>
+                    <span class="tag">Enviar ubicación</span>
+                  </div>
+                  <p class="help-text">
+                    Esto es conceptual: sirve para visualizar la lógica del panel de organizador.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PANTALLA QUIERO JUGAR -->
+          <section id="screen-jugar" class="screen">
+            <div class="card">
+              <div class="section-title">
+                <h1>Quiero jugar</h1>
+                <span class="label">Buscar partidos u ofrecerte</span>
+              </div>
+              <p class="muted">
+                Elegí filtros básicos para buscar partidos. Si no hay resultados, quedás disponible en
+                <strong>Jugadores disponibles</strong>.
+              </p>
+
+              <form id="form-jugador">
+                <div class="input-grid input-row-2">
+                  <div>
+                    <label>Horario que puedo jugar (desde)</label>
+                    <input type="time" id="jugar-desde" />
+                  </div>
+                  <div>
+                    <label>Precio máximo que quiero pagar</label>
+                    <input
+                      type="number"
+                      min="0"
+                      id="jugar-precio-max"
+                      placeholder="Ej: 3000"
+                    />
+                  </div>
+                  <div>
+                    <label>Zona / barrio donde quiero jugar</label>
+                    <input
+                      type="text"
+                      id="jugar-zona"
+                      placeholder="Ej: Caballito, zona norte…"
+                    />
+                  </div>
+                  <div>
+                    <label>Rango de edades con las que quiero jugar</label>
+                    <select id="jugar-edad">
+                      <option value="">Me da igual</option>
+                      <option>18 - 25</option>
+                      <option>26 - 35</option>
+                      <option>36 - 45</option>
+                      <option>46+</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="btn-row">
+                  <button type="submit">
+                    <span class="icon">🔍</span> Buscar partidos
+                  </button>
+                  <button type="button" class="btn-outline" id="btn-ofrecerme">
+                    <span class="icon">📣</span> Quedar como jugador disponible
+                  </button>
+                </div>
+              </form>
+
+              <div class="section-divider"></div>
+
+              <div class="two-col">
+                <div>
+                  <h2>Resultados de partidos</h2>
+                  <p class="muted">
+                    Esta lista es conceptual: en una versión real filtrarías con los campos de arriba.
+                  </p>
+                  <div id="lista-partidos-jugar" class="list"></div>
+                </div>
+                <div>
+                  <h2>Mis postulaciones</h2>
+                  <div id="lista-postulaciones" class="list"></div>
+                  <p class="help-text">
+                    Cada vez que tocás <strong>POSTULARME</strong> en algún partido, se suma acá como ejemplo.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PANTALLA PERFIL -->
+          <section id="screen-perfil" class="screen">
+            <div class="card">
+              <div class="section-title">
+                <h1>Mi perfil</h1>
+                <span class="label">Jugador &amp; organizador</span>
+              </div>
+
+              <div class="two-col">
+                <div>
+                  <h2>Datos básicos</h2>
+                  <div class="input-grid">
+                    <div>
+                      <label>Nombre y apellido</label>
+                      <input type="text" value="Martín Martí" />
+                    </div>
+                    <div>
+                      <label>Usuario</label>
+                      <input type="text" value="@martin8" />
+                    </div>
+                    <div>
+                      <label>Barrio / zona</label>
+                      <input type="text" value="Caballito" />
+                    </div>
+                    <div>
+                      <label>Veces por semana que jugás</label>
+                      <select>
+                        <option>1 vez</option>
+                        <option selected>2 veces</option>
+                        <option>3 veces</option>
+                        <option>4 o más</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="btn-row">
+                    <button type="button">
+                      <span class="icon">💾</span> Guardar cambios
+                    </button>
+                    <button type="button" class="btn-outline">
+                      Cerrar sesión
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <h2>Historial e indicadores</h2>
+                  <p class="muted">
+                    Ejemplo de reputación separada: como organizador y como jugador.
+                  </p>
+                  <div class="hist-grid">
+                    <div class="hist-card">
+                      <div class="hist-title">Historial organizador</div>
+                      <div class="hist-number">14</div>
+                      <div class="hist-label">partidos organizados</div>
+                      <div class="hist-progress" style="--value: 84%;">
+                        <div class="hist-progress-bar"></div>
+                      </div>
+                      <div class="help-text">
+                        Jugadores que <strong>volverían a ir</strong>: 84%
+                      </div>
+                    </div>
+                    <div class="hist-card">
+                      <div class="hist-title">Historial jugador</div>
+                      <div class="hist-number">22</div>
+                      <div class="hist-label">partidos jugados</div>
+                      <div class="hist-progress" style="--value: 91%;">
+                        <div class="hist-progress-bar"></div>
+                      </div>
+                      <div class="help-text">
+                        Organizadores que <strong>te volverían a convocar</strong>: 91%
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="section-divider"></div>
+
+                  <h3>Últimos comentarios (simulados)</h3>
+                  <div class="list">
+                    <article class="item">
+                      <div class="item-main">
+                        <div class="item-title">"Llega a horario y no se borra"</div>
+                        <div class="item-meta">Organizador: @laucha9 · Partido del viernes 19:30</div>
+                      </div>
+                      <span class="item-pill">5 ★</span>
+                    </article>
+                    <article class="item">
+                      <div class="item-main">
+                        <div class="item-title">"Organiza bien y arma grupos parejos"</div>
+                        <div class="item-meta">Jugador: @sofi10 · Partido del domingo 10:00</div>
+                      </div>
+                      <span class="item-pill">4.5 ★</span>
+                    </article>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <footer>
+        Prototipo estático · Front-end listo para subir a Vercel · No guarda datos reales
+      </footer>
+    </div>
+
+    <!-- Bottom nav solo mobile -->
+    <div class="bottom-nav">
+      <div class="bottom-nav-inner">
+        <button class="bottom-nav-btn active" data-screen-bottom="home">
+          <span class="icon">🏠</span>
+          <span>Home</span>
+        </button>
+        <button class="bottom-nav-btn" data-screen-bottom="organizar">
+          <span class="icon">📅</span>
+          <span>Organizar</span>
+        </button>
+        <button class="bottom-nav-btn" data-screen-bottom="jugar">
+          <span class="icon">⚽</span>
+          <span>Jugar</span>
+        </button>
+        <button class="bottom-nav-btn" data-screen-bottom="perfil">
+          <span class="icon">👤</span>
+          <span>Perfil</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast">
+    <div class="toast-icon">✓</div>
+    <span id="toast-text">Acción realizada</span>
+  </div>
+
+  <script>
+    // --- Navegación entre pantallas ---
+    const screens = document.querySelectorAll(".screen");
+    const navTabs = document.querySelectorAll(".nav-tab");
+    const screenLinks = document.querySelectorAll("[data-screen-link]");
+    const bottomButtons = document.querySelectorAll("[data-screen-bottom]");
+
+    function showScreen(id) {
+      screens.forEach((s) => s.classList.remove("active"));
+      const target = document.getElementById("screen-" + id);
+      if (target) target.classList.add("active");
+
+      navTabs.forEach((tab) => {
+        tab.classList.toggle("active", tab.getAttribute("data-screen") === id);
+      });
+
+      bottomButtons.forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-screen-bottom") === id);
+      });
+    }
+
+    navTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const screenId = tab.getAttribute("data-screen");
+        showScreen(screenId);
+      });
+    });
+
+    screenLinks.forEach((link) => {
+      link.addEventListener("click", () => {
+        const screenId = link.getAttribute("data-screen-link");
+        showScreen(screenId);
+      });
+    });
+
+    bottomButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const screenId = btn.getAttribute("data-screen-bottom");
+        showScreen(screenId);
+      });
+    });
+
+    // --- Toast (mensajito abajo) ---
+    const toast = document.getElementById("toast");
+    const toastText = document.getElementById("toast-text");
+    let toastTimeout;
+
+    function showToast(message) {
+      toastText.textContent = message;
+      toast.classList.add("visible");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove("visible");
+      }, 2200);
+    }
+
+    // --- Datos base reutilizables ---
+    const listaPartidosHome = document.getElementById("lista-partidos-home");
+    const listaPartidosOrganizador = document.getElementById("lista-partidos-organizador");
+    const listaPartidosJugar = document.getElementById("lista-partidos-jugar");
+    const listaPostulaciones = document.getElementById("lista-postulaciones");
+    const listaJugadoresHome = document.getElementById("lista-jugadores-home");
+
+    // Poblamos lista de partidos en "Quiero jugar" con algunos ejemplos iniciales
+    const ejemplosPartidos = [
+      {
+        titulo: "Miércoles 21:00 · 7 vs 7",
+        lugar: "Parque Sarmiento",
+        vacantes: "2 vacantes",
+        precio: "$2500 por persona",
+        rango: "26–35 años",
+        organiza: "@nico10",
+        cierre: "cierra en 3 hs",
+      },
+      {
+        titulo: "Viernes 19:30 · 5 vs 5",
+        lugar: "Caballito",
+        vacantes: "1 vacante",
+        precio: "$3200 por persona",
+        rango: "+30",
+        organiza: "@laucha9",
+        cierre: "cierra mañana",
+      },
+      {
+        titulo: "Domingo 10:00 · 8 vs 8",
+        lugar: "Zona Norte",
+        vacantes: "4 vacantes",
+        precio: "$2000 por persona",
+        rango: "18–25",
+        organiza: "@fran_21",
+        cierre: "cierra en 2 días",
+      },
+    ];
+
+    function crearCardPartido(datos, conBotonPostular = true) {
+      const article = document.createElement("article");
+      article.className = "item";
+      article.innerHTML = `
+        <div class="item-main">
+          <div class="item-title">${datos.titulo}</div>
+          <div class="item-meta">
+            ${datos.lugar} · ${datos.vacantes || "vacantes a definir"}<br />
+            ${datos.precio || ""} ${datos.rango ? "· " + datos.rango : ""}
+          </div>
+          <div class="tag-row">
+            <span class="tag">Organiza: ${datos.organiza || "@vos"}</span>
+          </div>
+        </div>
+        <div class="item-actions">
+          ${
+            conBotonPostular
+              ? `<button type="button" class="small btn-outline btn-postular">POSTULARME</button>`
+              : ""
+          }
+          <span class="item-pill">${
+            datos.cierre || "cierra cuando se llenen los cupos"
+          }</span>
+        </div>
+      `;
+      return article;
+    }
+
+    ejemplosPartidos.forEach((p) => {
+      listaPartidosJugar.appendChild(crearCardPartido(p, true));
+    });
+
+    // --- Form organizar: "Publicar partido" suma cards en secciones ---
+    document
+      .getElementById("form-organizar")
+      .addEventListener("submit", function (e) {
+        e.preventDefault();
+        const titulo =
+          document.getElementById("partido-titulo").value || "Partido sin título";
+        const lugar =
+          document.getElementById("partido-lugar").value || "Lugar a confirmar";
+        const vacantes =
+          document.getElementById("partido-vacantes").value || "? vacantes";
+        const precio =
+          document.getElementById("partido-precio").value || "Precio a acordar";
+        const edad = document.getElementById("partido-edad").value;
+        const cierreInput = document.getElementById("partido-cierre").value;
+
+        const data = {
+          titulo,
+          lugar,
+          vacantes: `${vacantes} vacantes`,
+          precio: `$${precio} por persona`,
+          rango: edad || "",
+          organiza: "@martin8",
+          cierre: cierreInput ? "cierra según tu fecha" : "cierra al llenarse",
+        };
+
+        // Lo agregamos a home, organizar y jugar
+        listaPartidosHome.appendChild(crearCardPartido(data, true));
+        listaPartidosOrganizador.appendChild(crearCardPartido(data, false));
+        listaPartidosJugar.appendChild(crearCardPartido(data, true));
+
+        showToast("Partido publicado (demo).");
+
+        this.reset();
+        document.getElementById("partido-titulo").focus();
+      });
+
+    // --- Botón "Quedar como jugador disponible" ---
+    document
+      .getElementById("btn-ofrecerme")
+      .addEventListener("click", function () {
+        const zona =
+          document.getElementById("jugar-zona").value || "Zona a definir";
+        const precio =
+          document.getElementById("jugar-precio-max").value || "sin tope";
+        const edad = document.getElementById("jugar-edad").value || "cualquiera";
+
+        const card = document.createElement("article");
+        card.className = "item";
+        card.innerHTML = `
+          <div class="item-main">
+            <div class="item-title">@martin8 · Zurdo</div>
+            <div class="item-meta">
+              ${zona} · hoy<br />
+              Quiere pagar hasta $${precio} · ${edad}
+            </div>
+            <div class="tag-row">
+              <span class="tag">Nuevo jugador disponible</span>
+            </div>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="small btn-outline btn-convocar">
+              CONVOCARLO
+            </button>
+            <span class="item-pill">disponible hoy</span>
+          </div>
+        `;
+        listaJugadoresHome.prepend(card);
+        showToast("Quedaste disponible como jugador (demo).");
+      });
+
+    // --- Postularse a partidos: suma la postulación en lista propia ---
+    function manejarBotonesPostular(contenedor) {
+      contenedor.addEventListener("click", (e) => {
+        if (e.target.classList.contains("btn-postular")) {
+          const item = e.target.closest(".item");
+          const titulo = item.querySelector(".item-title")?.textContent || "";
+          const meta = item.querySelector(".item-meta")?.textContent || "";
+
+          const postulacion = document.createElement("article");
+          postulacion.className = "item";
+          postulacion.innerHTML = `
+            <div class="item-main">
+              <div class="item-title">${titulo}</div>
+              <div class="item-meta">${meta}</div>
+            </div>
+            <div class="item-actions">
+              <button type="button" class="small btn-outline btn-cancelar">
+                Cancelar postulación
+              </button>
+            </div>
+          `;
+          listaPostulaciones.prepend(postulacion);
+          showToast("Te postulaste a un partido (demo).");
+        }
+      });
+    }
+
+    manejarBotonesPostular(listaPartidosHome);
+    manejarBotonesPostular(listaPartidosJugar);
+
+    // Cancelar postulación (demo)
+    listaPostulaciones.addEventListener("click", (e) => {
+      if (e.target.classList.contains("btn-cancelar")) {
+        const card = e.target.closest(".item");
+        card.remove();
+        showToast("Postulación cancelada (demo).");
+      }
+    });
+
+    // Convocar jugador (solo toast)
+    listaJugadoresHome.addEventListener("click", (e) => {
+      if (e.target.classList.contains("btn-convocar")) {
+        showToast("Jugador convocado (demo).");
+      }
+    });
+  </script>
+</body>
+</html>
